@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
-import androidx.media3.common.util.ProgressHolder
+import androidx.media3.transformer.ProgressHolder
 import androidx.media3.effect.*
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.transformer.EditedMediaItem
@@ -155,7 +155,7 @@ private fun EditorApp() {
         }
         if (brand) {
             val logo = BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan)
-            val overlaySettings = StaticOverlaySettings.Builder().setAlphaScale(0.82f).setBackgroundFrameAnchor(0.72f, -0.78f).setOverlayFrameAnchor(0.72f, -0.78f).build()
+            val overlaySettings = OverlaySettings.Builder().setAlphaScale(0.82f).setBackgroundFrameAnchor(0.72f, -0.78f).setOverlayFrameAnchor(0.72f, -0.78f).build()
             overlays.add(BitmapOverlay.createStaticBitmapOverlay(logo, overlaySettings))
         }
         if (overlays.isNotEmpty()) effects.add(OverlayEffect(overlays))
@@ -218,8 +218,8 @@ private fun EditorApp() {
         if (error.isNotBlank()) Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF681F2A))) { Text("⚠ $error", Modifier.padding(12.dp), color = Color.White, fontSize = 12.sp) }
         Text(status, Modifier.padding(horizontal = 14.dp, vertical = 4.dp), color = Secundario, fontSize = 11.sp)
         when (tab) {
-            0 -> VideoScreen(videoName, videoUri != null, player, template, { template = it }, format, { format = it }, filter, { filter = it }, speed, { speed = it; player.setPlaybackSpeed(it) }, text, { text = it }, subtitle, { subtitle = it }, brand, { brand = it }, startSec, { startSec = it }, endSec, { endSec = it }, videoDuration, videoPicker, exportVideo, exporting, exportProgress, { saveProject("Vídeo") }, audioPicker, { error = it })
-            1 -> PhotoScreen(photoBitmap, photoPicker, photoText, { photoText = it }, photoFilter, { photoFilter = it }, format, { format = it }, brand, { brand = it }, exportPhoto)
+            0 -> VideoScreen(videoName, videoUri != null, player, template, { template = it }, format, { format = it }, filter, { filter = it }, speed, { speed = it; player.setPlaybackSpeed(it) }, text, { text = it }, subtitle, { subtitle = it }, brand, { brand = it }, startSec, { startSec = it }, endSec, { endSec = it }, videoDuration, { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, { exportVideo() }, exporting, exportProgress, { saveProject("Vídeo") }, { audioPicker.launch(arrayOf("audio/*")) }, { error = it })
+            1 -> PhotoScreen(photoBitmap, { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, photoText, { photoText = it }, photoFilter, { photoFilter = it }, format, { format = it }, brand, { brand = it }, { exportPhoto() })
             else -> ProjectsScreen(projects, projectName, { projectName = it }, { saveProject("Vídeo") }, { p -> template=p.template; text=p.text; format=p.format; filter=p.filter; speed=p.speed; brand=p.brand; tab=if(p.type=="Foto")1 else 0; status="Proyecto restaurado" }, { p -> scope.launch { db.projects().insert(p.copy(id=0, name=p.name+" (copia)")); projects=db.projects().all() } }, { p -> scope.launch { db.projects().delete(p); projects=db.projects().all() } }, { p -> scope.launch { db.projects().update(p.copy(published=true)); projects=db.projects().all() } })
         }
         Spacer(Modifier.weight(1f, fill = false))

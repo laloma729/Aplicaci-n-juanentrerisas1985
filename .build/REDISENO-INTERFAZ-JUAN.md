@@ -22,3 +22,8 @@ Objetivo: rediseñar la interfaz Android usando OpenCut como referencia técnica
 - Mantener compatibilidad con minSdk 26.
 - Cambiar solo presentación y composición cuando sea posible; no alterar la lógica de edición/exportación.
 - La compilación debe terminar en BUILD SUCCESSFUL antes de dar por terminado el trabajo.
+
+
+## Estado de corrección técnica
+
+Se corrigen en `MainActivity.kt` las referencias de Media3 y las llamadas a los selectores de vídeo, fotografía y audio. La compilación debe ejecutarse usando las fuentes Android versionadas de `android-editor/`, sin sobrescribirlas con el ZIP inicial.

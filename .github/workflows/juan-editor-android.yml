@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.build/**'
+      - 'android-editor/**'
       - '.github/workflows/juan-editor-android.yml'
   workflow_dispatch:
 permissions:
@@ -29,15 +30,19 @@ jobs:
           gradle-version: '8.9'
       - name: Recuperar proyecto Android
         run: |
-          mkdir -p /tmp/jer
-          base64 -d .build/android-editor.zip.b64 > /tmp/jer/project.zip
-          unzip -q /tmp/jer/project.zip -d /tmp/jer
-          mv /tmp/jer/project android-editor
+          if [ ! -d android-editor ]; then
+            mkdir -p /tmp/jer
+            base64 -d .build/android-editor.zip.b64 > /tmp/jer/project.zip
+            unzip -q /tmp/jer/project.zip -d /tmp/jer
+            mv /tmp/jer/project android-editor
+          else
+            echo "Usando las fuentes Android corregidas y versionadas."
+          fi
       - name: Guardar copia de trabajo Android para rediseño
         uses: actions/upload-artifact@v4
         with:
           name: Juan-Entre-Risas-proyecto-fuentes
-          path: /tmp/jer/project
+          path: android-editor
           if-no-files-found: error
           retention-days: 7
       - name: Publicar fuentes Android legibles en el repositorio
@@ -60,10 +65,11 @@ jobs:
           main = root / "app/src/main/java/com/juanentrerisas/editor/MainActivity.kt"
           s = main.read_text()
           s = s.replace("import androidx.media3.common.util.ProgressHolder", "import androidx.media3.transformer.ProgressHolder")
-          s = s.replace("videoDuration, videoPicker, exportVideo, exporting", "videoDuration, { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, ::exportVideo, exporting")
+          s = s.replace("StaticOverlaySettings.Builder()", "OverlaySettings.Builder()")
+          s = s.replace("videoDuration, videoPicker, exportVideo, exporting", "videoDuration, { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, { exportVideo() }, exporting")
           s = s.replace("}, audioPicker, { error = it })", "}, { audioPicker.launch(arrayOf(\"audio/*\")) }, { error = it })")
           s = s.replace("1 -> PhotoScreen(photoBitmap, photoPicker, photoText", "1 -> PhotoScreen(photoBitmap, { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, photoText")
-          s = s.replace("brand, { brand = it }, exportPhoto)", "brand, { brand = it }, ::exportPhoto)")
+          s = s.replace("brand, { brand = it }, exportPhoto)", "brand, { brand = it }, { exportPhoto() })")
           main.write_text(s)
           gradle = root / "app/build.gradle.kts"
           g = gradle.read_text()
@@ -76,8 +82,9 @@ jobs:
           print("Correcciones aplicadas:")
           print("- ProgressHolder importado desde transformer")
           print("- Selectores de vídeo/foto/audio conectados mediante lambdas")
-          print("- Funciones de exportación pasadas como referencias")
-          print("- Media3 actualizado a 1.6.1 para StaticOverlaySettings")
+          print("- Exportaciones conectadas mediante lambdas")
+          print("- OverlaySettings corregido para Media3")
+          print("- Media3 actualizado a 1.6.1")
           PY
           echo "=== Comprobación de correcciones ==="
           grep -nE 'ProgressHolder|videoDuration,|PhotoScreen\(photoBitmap|media3:.*1.6.1' android-editor/app/src/main/java/com/juanentrerisas/editor/MainActivity.kt android-editor/app/build.gradle.kts

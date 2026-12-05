@@ -73,12 +73,11 @@ private val Secundario = Color(0xFF9AA7C2)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Ventana Android convencional a pantalla completa: el sistema reserva las barras
-        // y Compose recibe el espacio útil completo. Evita el doble cálculo de insets
-        // que podía dejar la interfaz reducida en algunos Xiaomi/HyperOS.
-        WindowCompat.setDecorFitsSystemWindows(window, true)
-        window.statusBarColor = android.graphics.Color.rgb(5, 8, 16)
-        window.navigationBarColor = android.graphics.Color.rgb(5, 8, 16)
+        // Edge-to-edge correcto: el fondo cubre toda la pantalla y el contenido
+        // respeta las zonas de estado y navegación mediante safeDrawing.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
         window.setLayout(
             android.view.WindowManager.LayoutParams.MATCH_PARENT,
             android.view.WindowManager.LayoutParams.MATCH_PARENT
@@ -223,9 +222,10 @@ private fun EditorApp() {
     }
 
     LaunchedEffect(Unit) { projects = db.projects().all() }
-    // El fondo ocupa toda la pantalla, pero el contenido queda dentro del área segura:
-    // evita que la hora/batería tapen el encabezado y que la navegación tape las pestañas.
-    Column(Modifier.fillMaxSize().fillMaxWidth().background(Fondo)) {
+    // El fondo llega a los cuatro bordes. El contenido se desplaza dentro del área
+    // segura real para que reloj, notificaciones y navegación nunca tapen controles.
+    Box(Modifier.fillMaxSize().background(Fondo)) {
+      Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan).asImageBitmap(), null, Modifier.size(58.dp).clip(RoundedCornerShape(12.dp)))
             Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text("JUAN ENTRE RISAS", color = Amarillo, fontWeight = FontWeight.Black, fontSize = 17.sp); Text("@juanentrerisas1985", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp); Text("Uso privado de Juan", color = Secundario, fontSize = 10.sp) }
@@ -248,6 +248,7 @@ private fun EditorApp() {
             NavigationBarItem(selected = tab==2, onClick = { tab=2; scope.launch { projects=db.projects().all() } }, icon = { Icon(Icons.Default.Folder, null) }, label = { Text("Proyectos", fontSize=10.sp) }, colors = navColors())
             NavigationBarItem(selected = tab==4, onClick = { tab=4 }, icon = { Icon(Icons.Default.PlayArrow, null) }, label = { Text("TikTok", fontSize=10.sp) }, colors = navColors())
         }
+      }
     }
     if (settingsOpen) AlertDialog(onDismissRequest = { settingsOpen=false }, containerColor = Panel, title = { Text("Ajustes", color=Amarillo) }, text = { Column { Text("Calidad de exportación", color=Texto); Row(verticalAlignment=Alignment.CenterVertically) { RadioButton(qualityHigh,{qualityHigh=true}); Text("Alta",color=Texto); Spacer(Modifier.width(12.dp)); RadioButton(!qualityHigh,{qualityHigh=false}); Text("Normal",color=Texto) }; Text("Formato predeterminado: 9:16",color=Secundario); Text("La marca personal está desactivada inicialmente.",color=Secundario); Text("Usa solo vídeos tuyos o con permiso / libres de uso.",color=Rojo) } }, confirmButton = { TextButton(onClick={settingsOpen=false}) { Text("Cerrar",color=Amarillo) } })
 }

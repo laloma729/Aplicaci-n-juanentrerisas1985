@@ -49,7 +49,9 @@ jobs:
           main.write_text(s)
           gradle = root / "app/build.gradle.kts"
           g = gradle.read_text()
-          g2 = re.sub(r'(androidx\\.media3:[^:\\"]+:)1\\.5\\.1', r'\\g<1>1.6.1', g)
+          g2 = g
+          for artifact in ("media3-exoplayer", "media3-ui", "media3-transformer", "media3-effect"):
+              g2 = g2.replace(f"androidx.media3:{artifact}:1.5.1", f"androidx.media3:{artifact}:1.6.1")
           if g2 == g:
               raise SystemExit("No se encontró la versión Media3 1.5.1 para actualizar")
           gradle.write_text(g2)

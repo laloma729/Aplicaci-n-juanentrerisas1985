@@ -1,11 +1,25 @@
-<div align="center">
+# Juan Entre Risas — Mi Editor Privado
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Aplicación Android nativa en Kotlin + Jetpack Compose. Identidad de marca: **@juanentrerisas1985**.
 
-  <h1>Built with AI Studio</h2>
+## Compilar
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Desde `android-editor/`:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+```bash
+gradle assembleDebug
+```
 
-</div>
+El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Funciones (versión 2.0.0)
+
+- Vídeo: varios clips (unir, ordenar, recortar, dividir), plantillas, filtros, subtítulos temporizados, música con volumen, velocidad y marca de agua ajustable.
+- Foto: recorte con zoom y posición, giro, espejo, brillo, contraste, saturación, filtros, texto y salida JPG.
+- Cómic: de 1 a 4 viñetas, bocadillos (habla, pensamiento, grito, narrador) arrastrables.
+- Proyectos que se reabren con todos sus parámetros.
+- Exportación a 720p o 1080p; abrir, compartir y enviar a CapCut.
+
+## No incluido
+
+IA creativa, grabación de voz en la propia app y recordatorios programados.

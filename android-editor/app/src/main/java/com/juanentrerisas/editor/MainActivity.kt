@@ -14,6 +14,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.core.view.WindowCompat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.PickVisualMediaRequest
@@ -72,8 +73,14 @@ private val Secundario = Color(0xFF9AA7C2)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(5,8,16)
-        window.navigationBarColor = android.graphics.Color.rgb(5,8,16)
+        // Edge-to-edge: respetar las barras del sistema en móviles modernos (Android 15/16).
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
         setContent { MaterialTheme(colorScheme = darkColorScheme(primary = Amarillo, background = Fondo, surface = Panel)) { EditorApp() } }
     }
 }
@@ -210,7 +217,9 @@ private fun EditorApp() {
     }
 
     LaunchedEffect(Unit) { projects = db.projects().all() }
-    Column(Modifier.fillMaxSize().background(Fondo)) {
+    // El fondo ocupa toda la pantalla, pero el contenido queda dentro del área segura:
+    // evita que la hora/batería tapen el encabezado y que la navegación tape las pestañas.
+    Column(Modifier.fillMaxSize().background(Fondo).windowInsetsPadding(WindowInsets.safeDrawing)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan).asImageBitmap(), null, Modifier.size(58.dp).clip(RoundedCornerShape(12.dp)))
             Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text("JUAN ENTRE RISAS", color = Amarillo, fontWeight = FontWeight.Black, fontSize = 17.sp); Text("@juanentrerisas1985", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp); Text("Uso privado de Juan", color = Secundario, fontSize = 10.sp) }

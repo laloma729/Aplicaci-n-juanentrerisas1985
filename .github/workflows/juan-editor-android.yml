@@ -33,6 +33,16 @@ jobs:
           base64 -d .build/android-editor.zip.b64 > /tmp/jer/project.zip
           unzip -q /tmp/jer/project.zip -d /tmp/jer
           mv /tmp/jer/project android-editor
+      - name: Diagnosticar código Kotlin
+        run: |
+          echo '--- MainActivity.kt líneas 1-55 ---'
+          nl -ba android-editor/app/src/main/java/com/juanentrerisas/editor/MainActivity.kt | sed -n '1,55p'
+          echo '--- MainActivity.kt líneas 145-190 ---'
+          nl -ba android-editor/app/src/main/java/com/juanentrerisas/editor/MainActivity.kt | sed -n '145,190p'
+          echo '--- MainActivity.kt líneas 210-230 ---'
+          nl -ba android-editor/app/src/main/java/com/juanentrerisas/editor/MainActivity.kt | sed -n '210,230p'
+          echo '--- build.gradle.kts ---'
+          cat android-editor/app/build.gradle.kts
       - name: Compilar APK
         run: gradle --no-daemon --console=plain --stacktrace --info -p android-editor assembleDebug
       - name: Publicar APK

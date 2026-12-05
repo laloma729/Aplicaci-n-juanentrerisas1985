@@ -39,6 +39,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.effect.*
+import androidx.media3.transformer.OverlaySettings
+
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects

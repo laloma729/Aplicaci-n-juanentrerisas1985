@@ -6,7 +6,7 @@ on:
       - '.github/workflows/juan-editor-android.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   build:
@@ -33,6 +33,17 @@ jobs:
           base64 -d .build/android-editor.zip.b64 > /tmp/jer/project.zip
           unzip -q /tmp/jer/project.zip -d /tmp/jer
           mv /tmp/jer/project android-editor
+      - name: Publicar fuentes Android legibles en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-editor
+          if ! git diff --cached --quiet; then
+            git commit -m "Extraer proyecto Android a fuentes versionadas"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          else
+            echo "Las fuentes Android ya están publicadas."
+          fi
       - name: Corregir errores de compilación Kotlin
         run: |
           python3 - <<'PY'

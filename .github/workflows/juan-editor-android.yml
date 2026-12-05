@@ -34,7 +34,7 @@ jobs:
           unzip -q /tmp/jer/project.zip -d /tmp/jer
           mv /tmp/jer/project android-editor
       - name: Compilar APK
-        run: gradle --no-daemon -p android-editor assembleDebug
+        run: gradle --no-daemon --console=plain --stacktrace --info -p android-editor assembleDebug
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:

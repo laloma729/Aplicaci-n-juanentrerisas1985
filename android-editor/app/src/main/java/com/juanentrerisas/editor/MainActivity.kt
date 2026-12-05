@@ -61,19 +61,19 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Fondo = Color(0xFF080E1C)
-private val Panel = Color(0xFF121B30)
-private val Amarillo = Color(0xFFFFD92E)
-private val Rojo = Color(0xFFE53945)
-private val Azul = Color(0xFF2378BD)
+private val Fondo = Color(0xFF050810)
+private val Panel = Color(0xFF0B1730)
+private val Amarillo = Color(0xFFFFD400)
+private val Rojo = Color(0xFFE5262F)
+private val Azul = Color(0xFF1E6BFF)
 private val Texto = Color(0xFFEAF0FF)
 private val Secundario = Color(0xFF9AA7C2)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(8,14,28)
-        window.navigationBarColor = android.graphics.Color.rgb(8,14,28)
+        window.statusBarColor = android.graphics.Color.rgb(5,8,16)
+        window.navigationBarColor = android.graphics.Color.rgb(5,8,16)
         setContent { MaterialTheme(colorScheme = darkColorScheme(primary = Amarillo, background = Fondo, surface = Panel)) { EditorApp() } }
     }
 }
@@ -83,7 +83,7 @@ private fun EditorApp() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val db = remember { ProjectDb.get(context) }
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by remember { mutableIntStateOf(3) }
     var videoUri by remember { mutableStateOf<Uri?>(null) }
     var photoUri by remember { mutableStateOf<Uri?>(null) }
     var videoName by remember { mutableStateOf("") }
@@ -221,13 +221,17 @@ private fun EditorApp() {
         when (tab) {
             0 -> VideoScreen(videoName, videoUri != null, player, template, { template = it }, format, { format = it }, filter, { filter = it }, speed, { speed = it; player.setPlaybackSpeed(it) }, text, { text = it }, subtitle, { subtitle = it }, brand, { brand = it }, startSec, { startSec = it }, endSec, { endSec = it }, videoDuration, { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, { exportVideo() }, exporting, exportProgress, { saveProject("Vídeo") }, { audioPicker.launch(arrayOf("audio/*")) }, { error = it })
             1 -> PhotoScreen(photoBitmap, { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, photoText, { photoText = it }, photoFilter, { photoFilter = it }, format, { format = it }, brand, { brand = it }, { exportPhoto() })
+            3 -> HomeScreen({ tab = it; if (it == 2) scope.launch { projects = db.projects().all() } }, { settingsOpen = true })
+            4 -> TikTokScreen { format = "9:16"; tab = 0 }
             else -> ProjectsScreen(projects, projectName, { projectName = it }, { saveProject("Vídeo") }, { p -> template=p.template; text=p.text; format=p.format; filter=p.filter; speed=p.speed; brand=p.brand; tab=if(p.type=="Foto")1 else 0; status="Proyecto restaurado" }, { p -> scope.launch { db.projects().insert(p.copy(id=0, name=p.name+" (copia)")); projects=db.projects().all() } }, { p -> scope.launch { db.projects().delete(p); projects=db.projects().all() } }, { p -> scope.launch { db.projects().update(p.copy(published=true)); projects=db.projects().all() } })
         }
         Spacer(Modifier.weight(1f, fill = false))
         NavigationBar(containerColor = Panel) {
-            NavigationBarItem(selected = tab==0, onClick = { tab=0 }, icon = { Icon(Icons.Default.Movie, null) }, label = { Text("Editar vídeo", fontSize=10.sp) }, colors = navColors())
-            NavigationBarItem(selected = tab==1, onClick = { tab=1 }, icon = { Icon(Icons.Default.Image, null) }, label = { Text("Editar foto", fontSize=10.sp) }, colors = navColors())
-            NavigationBarItem(selected = tab==2, onClick = { tab=2; scope.launch { projects=db.projects().all() } }, icon = { Icon(Icons.Default.Folder, null) }, label = { Text("Mis proyectos", fontSize=10.sp) }, colors = navColors())
+            NavigationBarItem(selected = tab==3, onClick = { tab=3 }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Inicio", fontSize=10.sp) }, colors = navColors())
+            NavigationBarItem(selected = tab==0, onClick = { tab=0 }, icon = { Icon(Icons.Default.Movie, null) }, label = { Text("Vídeo", fontSize=10.sp) }, colors = navColors())
+            NavigationBarItem(selected = tab==1, onClick = { tab=1 }, icon = { Icon(Icons.Default.Image, null) }, label = { Text("Foto", fontSize=10.sp) }, colors = navColors())
+            NavigationBarItem(selected = tab==2, onClick = { tab=2; scope.launch { projects=db.projects().all() } }, icon = { Icon(Icons.Default.Folder, null) }, label = { Text("Proyectos", fontSize=10.sp) }, colors = navColors())
+            NavigationBarItem(selected = tab==4, onClick = { tab=4 }, icon = { Icon(Icons.Default.PlayArrow, null) }, label = { Text("TikTok", fontSize=10.sp) }, colors = navColors())
         }
     }
     if (settingsOpen) AlertDialog(onDismissRequest = { settingsOpen=false }, containerColor = Panel, title = { Text("Ajustes", color=Amarillo) }, text = { Column { Text("Calidad de exportación", color=Texto); Row(verticalAlignment=Alignment.CenterVertically) { RadioButton(qualityHigh,{qualityHigh=true}); Text("Alta",color=Texto); Spacer(Modifier.width(12.dp)); RadioButton(!qualityHigh,{qualityHigh=false}); Text("Normal",color=Texto) }; Text("Formato predeterminado: 9:16",color=Secundario); Text("La marca personal está desactivada inicialmente.",color=Secundario); Text("Usa solo vídeos tuyos o con permiso / libres de uso.",color=Rojo) } }, confirmButton = { TextButton(onClick={settingsOpen=false}) { Text("Cerrar",color=Amarillo) } })
@@ -287,3 +291,94 @@ private fun EditorApp() {
 @Composable private fun BigButton(label:String,bg:Color,fg:Color,onClick:()->Unit,enabled:Boolean=true) { Button(onClick=onClick,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp),colors=ButtonDefaults.buttonColors(containerColor=bg,contentColor=fg,disabledContainerColor=Color.DarkGray),shape=RoundedCornerShape(12.dp)) { Text(label,fontWeight=FontWeight.Black,fontSize=14.sp) } }
 @Composable private fun FlowChips(options:List<String>,selected:String,onSelect:(String)->Unit) { Column(verticalArrangement=Arrangement.spacedBy(5.dp)) { options.chunked(3).forEach { row -> Row(horizontalArrangement=Arrangement.spacedBy(5.dp),modifier=Modifier.fillMaxWidth()) { row.forEach { option -> val active = option==selected; FilterChip(selected=active,onClick={onSelect(option)},label={Text(option,fontSize=10.sp)},modifier=Modifier.weight(1f),colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Amarillo,selectedLabelColor=Color.Black,labelColor=Texto)) } } } } }
 @Composable private fun fieldColors() = OutlinedTextFieldDefaults.colors(focusedBorderColor=Amarillo,unfocusedBorderColor=Secundario,focusedLabelColor=Amarillo,unfocusedLabelColor=Secundario,focusedTextColor=Texto,unfocusedTextColor=Texto)
+
+
+private data class Entrada(val titulo: String, val icono: androidx.compose.ui.graphics.vector.ImageVector, val estado: Int, val destino: Int, val nota: String)
+
+@Composable private fun ColumnScope.HomeScreen(onGo: (Int) -> Unit, onSettings: () -> Unit) {
+    val context = LocalContext.current
+    val entradas = listOf(
+        Entrada("Editar vídeo", Icons.Default.Movie, 0, 0, "Disponible"),
+        Entrada("Editar foto", Icons.Default.Image, 0, 1, "Disponible"),
+        Entrada("Editor de cómic", Icons.Default.AutoStories, 2, 0, "Próximamente"),
+        Entrada("Plantillas", Icons.Default.Dashboard, 2, 0, "Próximamente"),
+        Entrada("Textos y bocadillos", Icons.Default.TextFields, 1, 0, "Texto sí · bocadillos no"),
+        Entrada("Efectos y stickers", Icons.Default.EmojiEmotions, 2, 0, "Próximamente"),
+        Entrada("Audio y música", Icons.Default.MusicNote, 2, 0, "Próximamente"),
+        Entrada("Filtros", Icons.Default.FilterVintage, 1, 1, "Solo en fotos"),
+        Entrada("Asistente IA", Icons.Default.AutoAwesome, 2, 0, "Próximamente"),
+        Entrada("Mis proyectos", Icons.Default.Folder, 0, 2, "Disponible"),
+        Entrada("Exportar", Icons.Default.Share, 1, 0, "MP4 y PNG"),
+        Entrada("Mi TikTok", Icons.Default.PlayArrow, 0, 4, "Disponible"),
+        Entrada("Marca personal", Icons.Default.Face, 1, 0, "Logo activable"),
+        Entrada("Ajustes", Icons.Default.Settings, 0, -1, "Disponible")
+    )
+    LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).border(2.dp, Amarillo, RoundedCornerShape(16.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Image(BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan).asImageBitmap(), null, Modifier.size(110.dp).clip(RoundedCornerShape(12.dp)))
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text("MI EDITOR PRIVADO", color = Amarillo, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                    Text("CREA · EDITA · DIBUJA · DISEÑA · COMPARTE", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text("@juanentrerisas1985", color = Rojo, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                }
+            }
+        }
+        item { Text("Verde: disponible · Azul: parcial · Gris: próximamente. Nada está simulado.", color = Secundario, fontSize = 11.sp) }
+        items(entradas.chunked(2)) { fila ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                fila.forEach { e -> TarjetaInicio(e, Modifier.weight(1f)) { if (e.destino == -1) onSettings() else onGo(e.destino) } }
+                if (fila.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable private fun TarjetaInicio(e: Entrada, modifier: Modifier, onClick: () -> Unit) {
+    val activo = e.estado != 2
+    val borde = when (e.estado) { 0 -> Color(0xFF2BD66B); 1 -> Azul; else -> Color(0xFF3A4660) }
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Panel).border(2.dp, borde, RoundedCornerShape(14.dp)).clickable(enabled = activo) { onClick() }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(e.icono, null, tint = if (activo) Amarillo else Secundario, modifier = Modifier.size(30.dp))
+        Text(e.titulo, color = if (activo) Color.White else Secundario, fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(e.nota, color = borde, fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+private const val TIKTOK_URL = "https://www.tiktok.com/@juanentrerisas1985"
+
+private fun abrirTikTok(context: android.content.Context) {
+    val uri = Uri.parse(TIKTOK_URL)
+    for (pkg in listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill", null)) {
+        try {
+            val i = android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
+            if (pkg != null) i.setPackage(pkg)
+            context.startActivity(i)
+            return
+        } catch (_: android.content.ActivityNotFoundException) { }
+    }
+    Toast.makeText(context, "No se pudo abrir TikTok ni el navegador.", Toast.LENGTH_LONG).show()
+}
+
+@Composable private fun ColumnScope.TikTokScreen(onVertical: () -> Unit) {
+    val context = LocalContext.current
+    LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { Section("MI TIKTOK") { Text("@juanentrerisas1985", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp); Text(TIKTOK_URL, color = Secundario, fontSize = 12.sp) } }
+        item { BigButton("ABRIR MI TIKTOK", Rojo, Color.White, { abrirTikTok(context) }) }
+        item {
+            BigButton("COPIAR ENLACE", Azul, Color.White, {
+                val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("TikTok", TIKTOK_URL))
+                Toast.makeText(context, "Enlace copiado", Toast.LENGTH_SHORT).show()
+            })
+        }
+        item {
+            BigButton("COMPARTIR PERFIL", Azul, Color.White, {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, TIKTOK_URL) }
+                context.startActivity(android.content.Intent.createChooser(send, "Compartir perfil"))
+            })
+        }
+        item { BigButton("PREPARAR VÍDEO VERTICAL 9:16", Amarillo, Color.Black, onVertical) }
+        item { Text("La app no publica sola en TikTok: exporta tu vídeo y súbelo desde TikTok.", color = Secundario, fontSize = 11.sp) }
+    }
+}

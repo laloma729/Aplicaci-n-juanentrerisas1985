@@ -73,10 +73,16 @@ private val Secundario = Color(0xFF9AA7C2)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Edge-to-edge: respetar las barras del sistema en móviles modernos (Android 15/16).
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        // Ventana Android convencional a pantalla completa: el sistema reserva las barras
+        // y Compose recibe el espacio útil completo. Evita el doble cálculo de insets
+        // que podía dejar la interfaz reducida en algunos Xiaomi/HyperOS.
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+        window.statusBarColor = android.graphics.Color.rgb(5, 8, 16)
+        window.navigationBarColor = android.graphics.Color.rgb(5, 8, 16)
+        window.setLayout(
+            android.view.WindowManager.LayoutParams.MATCH_PARENT,
+            android.view.WindowManager.LayoutParams.MATCH_PARENT
+        )
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -219,7 +225,7 @@ private fun EditorApp() {
     LaunchedEffect(Unit) { projects = db.projects().all() }
     // El fondo ocupa toda la pantalla, pero el contenido queda dentro del área segura:
     // evita que la hora/batería tapen el encabezado y que la navegación tape las pestañas.
-    Column(Modifier.fillMaxSize().fillMaxWidth().background(Fondo).windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))) {
+    Column(Modifier.fillMaxSize().fillMaxWidth().background(Fondo)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan).asImageBitmap(), null, Modifier.size(58.dp).clip(RoundedCornerShape(12.dp)))
             Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text("JUAN ENTRE RISAS", color = Amarillo, fontWeight = FontWeight.Black, fontSize = 17.sp); Text("@juanentrerisas1985", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp); Text("Uso privado de Juan", color = Secundario, fontSize = 10.sp) }
@@ -234,7 +240,7 @@ private fun EditorApp() {
             4 -> TikTokScreen { format = "9:16"; tab = 0 }
             else -> ProjectsScreen(projects, projectName, { projectName = it }, { saveProject("Vídeo") }, { p -> template=p.template; text=p.text; format=p.format; filter=p.filter; speed=p.speed; brand=p.brand; tab=if(p.type=="Foto")1 else 0; status="Proyecto restaurado" }, { p -> scope.launch { db.projects().insert(p.copy(id=0, name=p.name+" (copia)")); projects=db.projects().all() } }, { p -> scope.launch { db.projects().delete(p); projects=db.projects().all() } }, { p -> scope.launch { db.projects().update(p.copy(published=true)); projects=db.projects().all() } })
         }
-        Spacer(Modifier.weight(1f, fill = false))
+        Spacer(Modifier.weight(1f))
         NavigationBar(modifier = Modifier.fillMaxWidth().border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)), containerColor = Color(0xCC0B1730)) {
             NavigationBarItem(selected = tab==3, onClick = { tab=3 }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Inicio", fontSize=10.sp) }, colors = navColors())
             NavigationBarItem(selected = tab==0, onClick = { tab=0 }, icon = { Icon(Icons.Default.Movie, null) }, label = { Text("Vídeo", fontSize=10.sp) }, colors = navColors())

@@ -219,7 +219,7 @@ private fun EditorApp() {
     LaunchedEffect(Unit) { projects = db.projects().all() }
     // El fondo ocupa toda la pantalla, pero el contenido queda dentro del área segura:
     // evita que la hora/batería tapen el encabezado y que la navegación tape las pestañas.
-    Column(Modifier.fillMaxSize().background(Fondo).windowInsetsPadding(WindowInsets.safeDrawing)) {
+    Column(Modifier.fillMaxSize().fillMaxWidth().background(Fondo).windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan).asImageBitmap(), null, Modifier.size(58.dp).clip(RoundedCornerShape(12.dp)))
             Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text("JUAN ENTRE RISAS", color = Amarillo, fontWeight = FontWeight.Black, fontSize = 17.sp); Text("@juanentrerisas1985", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp); Text("Uso privado de Juan", color = Secundario, fontSize = 10.sp) }
@@ -235,7 +235,7 @@ private fun EditorApp() {
             else -> ProjectsScreen(projects, projectName, { projectName = it }, { saveProject("Vídeo") }, { p -> template=p.template; text=p.text; format=p.format; filter=p.filter; speed=p.speed; brand=p.brand; tab=if(p.type=="Foto")1 else 0; status="Proyecto restaurado" }, { p -> scope.launch { db.projects().insert(p.copy(id=0, name=p.name+" (copia)")); projects=db.projects().all() } }, { p -> scope.launch { db.projects().delete(p); projects=db.projects().all() } }, { p -> scope.launch { db.projects().update(p.copy(published=true)); projects=db.projects().all() } })
         }
         Spacer(Modifier.weight(1f, fill = false))
-        NavigationBar(containerColor = Panel) {
+        NavigationBar(modifier = Modifier.fillMaxWidth().border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)), containerColor = Color(0xCC0B1730)) {
             NavigationBarItem(selected = tab==3, onClick = { tab=3 }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Inicio", fontSize=10.sp) }, colors = navColors())
             NavigationBarItem(selected = tab==0, onClick = { tab=0 }, icon = { Icon(Icons.Default.Movie, null) }, label = { Text("Vídeo", fontSize=10.sp) }, colors = navColors())
             NavigationBarItem(selected = tab==1, onClick = { tab=1 }, icon = { Icon(Icons.Default.Image, null) }, label = { Text("Foto", fontSize=10.sp) }, colors = navColors())
@@ -296,8 +296,8 @@ private fun EditorApp() {
     }
 }
 
-@Composable private fun Section(title:String, content:@Composable ColumnScope.()->Unit) { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Panel).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { Text(title,color=Amarillo,fontWeight=FontWeight.Black,fontSize=14.sp); content() } }
-@Composable private fun BigButton(label:String,bg:Color,fg:Color,onClick:()->Unit,enabled:Boolean=true) { Button(onClick=onClick,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp),colors=ButtonDefaults.buttonColors(containerColor=bg,contentColor=fg,disabledContainerColor=Color.DarkGray),shape=RoundedCornerShape(12.dp)) { Text(label,fontWeight=FontWeight.Black,fontSize=14.sp) } }
+@Composable private fun Section(title:String, content:@Composable ColumnScope.()->Unit) { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xCC0B1730)).border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(14.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { Text(title,color=Amarillo,fontWeight=FontWeight.Black,fontSize=14.sp); content() } }
+@Composable private fun BigButton(label:String,bg:Color,fg:Color,onClick:()->Unit,enabled:Boolean=true) { Button(onClick=onClick,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp).border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(14.dp)),colors=ButtonDefaults.buttonColors(containerColor=bg.copy(alpha = 0.86f),contentColor=fg,disabledContainerColor=Color.DarkGray.copy(alpha = 0.72f)),shape=RoundedCornerShape(14.dp)) { Text(label,fontWeight=FontWeight.Black,fontSize=14.sp) } }
 @Composable private fun FlowChips(options:List<String>,selected:String,onSelect:(String)->Unit) { Column(verticalArrangement=Arrangement.spacedBy(5.dp)) { options.chunked(3).forEach { row -> Row(horizontalArrangement=Arrangement.spacedBy(5.dp),modifier=Modifier.fillMaxWidth()) { row.forEach { option -> val active = option==selected; FilterChip(selected=active,onClick={onSelect(option)},label={Text(option,fontSize=10.sp)},modifier=Modifier.weight(1f),colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Amarillo,selectedLabelColor=Color.Black,labelColor=Texto)) } } } } }
 @Composable private fun fieldColors() = OutlinedTextFieldDefaults.colors(focusedBorderColor=Amarillo,unfocusedBorderColor=Secundario,focusedLabelColor=Amarillo,unfocusedLabelColor=Secundario,focusedTextColor=Texto,unfocusedTextColor=Texto)
 
@@ -324,7 +324,7 @@ private data class Entrada(val titulo: String, val icono: androidx.compose.ui.gr
     )
     LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).border(2.dp, Amarillo, RoundedCornerShape(16.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xCC0B1730)).border(1.dp, Amarillo.copy(alpha = 0.78f), RoundedCornerShape(16.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan).asImageBitmap(), null, Modifier.size(110.dp).clip(RoundedCornerShape(12.dp)))
                 Spacer(Modifier.width(12.dp))
                 Column {
@@ -347,7 +347,7 @@ private data class Entrada(val titulo: String, val icono: androidx.compose.ui.gr
 @Composable private fun TarjetaInicio(e: Entrada, modifier: Modifier, onClick: () -> Unit) {
     val activo = e.estado != 2
     val borde = when (e.estado) { 0 -> Color(0xFF2BD66B); 1 -> Azul; else -> Color(0xFF3A4660) }
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Panel).border(2.dp, borde, RoundedCornerShape(14.dp)).clickable(enabled = activo) { onClick() }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(Color(0xCC0B1730)).border(1.dp, borde.copy(alpha = 0.82f), RoundedCornerShape(14.dp)).clickable(enabled = activo) { onClick() }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(e.icono, null, tint = if (activo) Amarillo else Secundario, modifier = Modifier.size(30.dp))
         Text(e.titulo, color = if (activo) Color.White else Secundario, fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(e.nota, color = borde, fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)

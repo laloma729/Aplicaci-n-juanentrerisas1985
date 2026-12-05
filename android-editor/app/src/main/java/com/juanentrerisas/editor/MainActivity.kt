@@ -39,8 +39,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.effect.*
-import androidx.media3.effect.OverlaySettings
-
+import androidx.media3.effect.StaticOverlaySettings
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
@@ -157,7 +156,7 @@ private fun EditorApp() {
         }
         if (brand) {
             val logo = BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan)
-            val overlaySettings = OverlaySettings.Builder().setAlphaScale(0.82f).setBackgroundFrameAnchor(0.72f, -0.78f).setOverlayFrameAnchor(0.72f, -0.78f).build()
+            val overlaySettings = StaticOverlaySettings.Builder().setAlphaScale(0.82f).setBackgroundFrameAnchor(0.72f, -0.78f).setOverlayFrameAnchor(0.72f, -0.78f).build()
             overlays.add(BitmapOverlay.createStaticBitmapOverlay(logo, overlaySettings))
         }
         if (overlays.isNotEmpty()) effects.add(OverlayEffect(overlays))

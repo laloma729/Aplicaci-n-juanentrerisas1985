@@ -70,6 +70,11 @@ jobs:
               "import androidx.media3.transformer.ProgressHolder"
           )
           s = s.replace("StaticOverlaySettings.Builder()", "OverlaySettings.Builder()")
+          if "import androidx.media3.effect.OverlaySettings" not in s:
+              s = s.replace(
+                  "import androidx.media3.transformer.ProgressHolder",
+                  "import androidx.media3.transformer.ProgressHolder\nimport androidx.media3.effect.OverlaySettings"
+              )
           s = s.replace(
               "videoDuration, videoPicker, exportVideo, exporting",
               "videoDuration, { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, { exportVideo() }, exporting"

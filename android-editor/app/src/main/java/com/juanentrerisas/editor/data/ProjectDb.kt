@@ -2,6 +2,8 @@ package com.juanentrerisas.editor.data
 
 import android.content.Context
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Entity(tableName = "projects")
 data class ProjectEntity(
@@ -15,7 +17,9 @@ data class ProjectEntity(
     val filter: String,
     val speed: Float,
     val brand: Boolean,
-    val published: Boolean = false
+    val published: Boolean = false,
+    /** Todos los parámetros de la edición en JSON. Vacío en proyectos antiguos. */
+    @ColumnInfo(defaultValue = "''") val params: String = ""
 )
 
 @Dao
@@ -26,13 +30,19 @@ interface ProjectDao {
     @Delete suspend fun delete(project: ProjectEntity)
 }
 
-@Database(entities = [ProjectEntity::class], version = 1, exportSchema = false)
+@Database(entities = [ProjectEntity::class], version = 2, exportSchema = false)
 abstract class ProjectDb : RoomDatabase() {
     abstract fun projects(): ProjectDao
     companion object {
+        private val V1_V2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE projects ADD COLUMN params TEXT NOT NULL DEFAULT ''")
+            }
+        }
         @Volatile private var INSTANCE: ProjectDb? = null
         fun get(context: Context): ProjectDb = INSTANCE ?: synchronized(this) {
-            INSTANCE ?: Room.databaseBuilder(context.applicationContext, ProjectDb::class.java, "juan_editor.db").build().also { INSTANCE = it }
+            INSTANCE ?: Room.databaseBuilder(context.applicationContext, ProjectDb::class.java, "juan_editor.db")
+                .addMigrations(V1_V2).build().also { INSTANCE = it }
         }
     }
 }

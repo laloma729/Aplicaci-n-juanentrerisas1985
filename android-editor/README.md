@@ -12,20 +12,14 @@ gradle assembleDebug
 
 El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Funciones implementadas en esta primera compilación
+## Funciones (versión 2.0.0)
 
-- Navegación nativa entre edición de vídeo, edición de foto y proyectos.
-- Selector del sistema para vídeo y fotografía.
-- Vista previa de vídeo con ExoPlayer.
-- Recorte temporal de inicio y final mediante Media3 Transformer.
-- Exportación MP4 H.264/AAC a `Movies/JuanEntreRisas`.
-- Cambio de velocidad en previsualización y exportación.
-- Formatos de salida 9:16, 1:1 y 16:9.
-- Texto y logotipo opcional superpuestos en la exportación de vídeo.
-- Edición fotográfica con recorte, filtros básicos, texto y marca opcional; descarga PNG en `Pictures/JuanEntreRisas`.
-- Proyectos persistentes con Room: guardar, abrir, duplicar, borrar y marcar como publicado.
-- Ajustes y aviso legal visibles.
+- Vídeo: varios clips (unir, ordenar, recortar, dividir), plantillas, filtros, subtítulos temporizados, música con volumen, velocidad y marca de agua ajustable.
+- Foto: recorte con zoom y posición, giro, espejo, brillo, contraste, saturación, filtros, texto y salida JPG.
+- Cómic: de 1 a 4 viñetas, bocadillos (habla, pensamiento, grito, narrador) arrastrables.
+- Proyectos que se reabren con todos sus parámetros.
+- Exportación a 720p o 1080p; abrir, compartir y enviar a CapCut.
 
-## Pendiente de ampliar
+## No incluido
 
-La mezcla de pista musical/voz en off, subtítulos temporizados, plantillas gráficas completas, filtros de vídeo avanzados y recordatorios programados requieren una segunda iteración. No se presentan como terminados en esta versión.
+IA creativa, grabación de voz en la propia app y recordatorios programados.

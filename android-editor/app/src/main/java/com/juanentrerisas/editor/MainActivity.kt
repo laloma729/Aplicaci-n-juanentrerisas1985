@@ -240,7 +240,6 @@ private fun EditorApp() {
             4 -> TikTokScreen { format = "9:16"; tab = 0 }
             else -> ProjectsScreen(projects, projectName, { projectName = it }, { saveProject("Vídeo") }, { p -> template=p.template; text=p.text; format=p.format; filter=p.filter; speed=p.speed; brand=p.brand; tab=if(p.type=="Foto")1 else 0; status="Proyecto restaurado" }, { p -> scope.launch { db.projects().insert(p.copy(id=0, name=p.name+" (copia)")); projects=db.projects().all() } }, { p -> scope.launch { db.projects().delete(p); projects=db.projects().all() } }, { p -> scope.launch { db.projects().update(p.copy(published=true)); projects=db.projects().all() } })
         }
-        Spacer(Modifier.weight(1f))
         NavigationBar(modifier = Modifier.fillMaxWidth().border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)), containerColor = Color(0xCC0B1730)) {
             NavigationBarItem(selected = tab==3, onClick = { tab=3 }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Inicio", fontSize=10.sp) }, colors = navColors())
             NavigationBarItem(selected = tab==0, onClick = { tab=0 }, icon = { Icon(Icons.Default.Movie, null) }, label = { Text("Vídeo", fontSize=10.sp) }, colors = navColors())

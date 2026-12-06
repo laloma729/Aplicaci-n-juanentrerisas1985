@@ -36,7 +36,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.common.MimeTypes
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.effect.*
@@ -120,8 +126,10 @@ private fun EditorApp() {
     var photoFilter by remember { mutableStateOf("Ninguno") }
     var settingsOpen by remember { mutableStateOf(false) }
     var qualityHigh by remember { mutableStateOf(true) }
-
+    var textX by remember { mutableFloatStateOf(0.5f) }; var textY by remember { mutableFloatStateOf(0.72f) }
+    var brandX by remember { mutableFloatStateOf(0.78f) }; var brandY by remember { mutableFloatStateOf(0.84f) }
     val player = remember { ExoPlayer.Builder(context).build() }
+    SideEffect { player.repeatMode = Player.REPEAT_MODE_ONE }
     DisposableEffect(Unit) { onDispose { player.release() } }
 
     val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -158,17 +166,19 @@ private fun EditorApp() {
         val mediaItem = MediaItem.Builder().setUri(input).setClippingConfiguration(clipping).build()
         val effects = mutableListOf<androidx.media3.common.Effect>()
         val ratio = when (format) { "1:1" -> 1f; "16:9" -> 16f/9f; else -> 9f/16f }
-        effects.add(Presentation.createForAspectRatio(ratio, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
+        val outputSize = when (format) { "1:1" -> 1080 to 1080; "16:9" -> 1920 to 1080; else -> 1080 to 1920 }
+        effects.add(Presentation.createForWidthAndHeight(outputSize.first, outputSize.second, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
         if (speed != 1f) effects.add(SpeedChangeEffect(speed))
         val overlays = mutableListOf<TextureOverlay>()
         if (text.isNotBlank()) {
             val s = SpannableString(text)
             s.setSpan(ForegroundColorSpan(android.graphics.Color.YELLOW), 0, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            overlays.add(TextOverlay.createStaticTextOverlay(s))
+            val textSettings = StaticOverlaySettings.Builder().setBackgroundFrameAnchor(textX * 2f - 1f, 1f - textY * 2f).setOverlayFrameAnchor(0f, 0f).build()
+            overlays.add(TextOverlay.createStaticTextOverlay(s, textSettings))
         }
         if (brand) {
             val logo = BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan)
-            val overlaySettings = StaticOverlaySettings.Builder().setAlphaScale(0.82f).setBackgroundFrameAnchor(0.72f, -0.78f).setOverlayFrameAnchor(0.72f, -0.78f).build()
+            val overlaySettings = StaticOverlaySettings.Builder().setAlphaScale(0.82f).setBackgroundFrameAnchor(brandX * 2f - 1f, 1f - brandY * 2f).setOverlayFrameAnchor(0f, 0f).build()
             overlays.add(BitmapOverlay.createStaticBitmapOverlay(logo, overlaySettings))
         }
         if (overlays.isNotEmpty()) effects.add(OverlayEffect(overlays))
@@ -236,7 +246,7 @@ private fun EditorApp() {
         Box(Modifier.fillMaxWidth().weight(1f)) {
           Column(Modifier.fillMaxSize()) {
             when (tab) {
-            0 -> VideoScreen(videoName, videoUri != null, player, template, { template = it }, format, { format = it }, filter, { filter = it }, speed, { speed = it; player.setPlaybackSpeed(it) }, text, { text = it }, subtitle, { subtitle = it }, brand, { brand = it }, startSec, { startSec = it }, endSec, { endSec = it }, videoDuration, { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, { exportVideo() }, exporting, exportProgress, { saveProject("Vídeo") }, { audioPicker.launch(arrayOf("audio/*")) }, { error = it })
+            0 -> VideoScreen(videoName, videoUri != null, player, textX, textY, { textX = it }, { textY = it }, brandX, brandY, { brandX = it }, { brandY = it }, template, { template = it }, format, { format = it }, filter, { filter = it }, speed, { speed = it; player.setPlaybackSpeed(it) }, text, { text = it }, subtitle, { subtitle = it }, brand, { brand = it }, startSec, { startSec = it }, endSec, { endSec = it }, videoDuration, { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, { exportVideo() }, exporting, exportProgress, { saveProject("Vídeo") }, { audioPicker.launch(arrayOf("audio/*")) }, { error = it })
             1 -> PhotoScreen(photoBitmap, { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, photoText, { photoText = it }, photoFilter, { photoFilter = it }, format, { format = it }, brand, { brand = it }, { exportPhoto() })
             3 -> HomeScreen({ tab = it; if (it == 2) scope.launch { projects = db.projects().all() } }, { settingsOpen = true })
             4 -> TikTokScreen { format = "9:16"; tab = 0 }
@@ -258,15 +268,24 @@ private fun EditorApp() {
 
 @Composable private fun navColors() = NavigationBarItemDefaults.colors(selectedIconColor=Amarillo, selectedTextColor=Amarillo, indicatorColor=Color(0xFF26334B), unselectedIconColor=Secundario, unselectedTextColor=Secundario)
 
-@Composable private fun ColumnScope.VideoScreen(name:String, loaded:Boolean, player:ExoPlayer, template:String, setTemplate:(String)->Unit, format:String, setFormat:(String)->Unit, filter:String, setFilter:(String)->Unit, speed:Float, setSpeed:(Float)->Unit, text:String, setText:(String)->Unit, subtitle:String, setSubtitle:(String)->Unit, brand:Boolean, setBrand:(Boolean)->Unit, start:Float, setStart:(Float)->Unit, end:Float, setEnd:(Float)->Unit, duration:Long, pick:()->Unit, export:()->Unit, exporting:Boolean, progress:Int, save:()->Unit, audioPicker:()->Unit, setError:(String)->Unit) {
+@Composable private fun ColumnScope.VideoScreen(name:String, loaded:Boolean, player:ExoPlayer, textX:Float, textY:Float, setTextX:(Float)->Unit, setTextY:(Float)->Unit, brandX:Float, brandY:Float, setBrandX:(Float)->Unit, setBrandY:(Float)->Unit, template:String, setTemplate:(String)->Unit, format:String, setFormat:(String)->Unit, filter:String, setFilter:(String)->Unit, speed:Float, setSpeed:(Float)->Unit, text:String, setText:(String)->Unit, subtitle:String, setSubtitle:(String)->Unit, brand:Boolean, setBrand:(Boolean)->Unit, start:Float, setStart:(Float)->Unit, end:Float, setEnd:(Float)->Unit, duration:Long, pick:()->Unit, export:()->Unit, exporting:Boolean, progress:Int, save:()->Unit, audioPicker:()->Unit, setError:(String)->Unit) {
     var expanded by remember { mutableStateOf("Plantillas") }
     LazyColumn(Modifier.fillMaxSize(), contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item { BigButton("＋  ELIGE TU VÍDEO", Amarillo, Color.Black, pick) }
         item {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).padding(10.dp)) {
-                if (loaded) AndroidView(factory = { ctx -> PlayerView(ctx).apply { this.player=player; useController=true } }, modifier=Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(12.dp)))
-                else Box(Modifier.fillMaxWidth().height(250.dp).background(Color(0xFF182A43), RoundedCornerShape(12.dp)), contentAlignment=Alignment.Center) { Column(horizontalAlignment=Alignment.CenterHorizontally) { Text("🎬",fontSize=46.sp); Text("TU VÍDEO AQUÍ",color=Amarillo,fontWeight=FontWeight.Black) } }
-                Text(if(loaded) name else "Ningún vídeo seleccionado", color=Texto, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=8.dp)); Text(if(loaded) "Vídeo cargado · ${duration}s" else "Selecciona un vídeo para comenzar", color=Secundario, fontSize=12.sp)
+                val previewRatio = when (format) { "1:1" -> 1f; "16:9" -> 16f / 9f; else -> 9f / 16f }
+                BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(previewRatio).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
+                    if (loaded) AndroidView(factory = { ctx -> PlayerView(ctx).apply { this.player=player; useController=true } }, modifier=Modifier.fillMaxSize())
+                    else Box(Modifier.fillMaxSize().background(Color(0xFF182A43)), contentAlignment=Alignment.Center) { Column(horizontalAlignment=Alignment.CenterHorizontally) { Text("🎬",fontSize=46.sp); Text("TU VÍDEO AQUÍ",color=Amarillo,fontWeight=FontWeight.Black) } }
+                    if (text.isNotBlank()) Text(text, color=Amarillo, fontWeight=FontWeight.Black, fontSize=22.sp, modifier=Modifier.align(Alignment.TopStart).offset { IntOffset((textX * constraints.maxWidth).roundToInt(), (textY * constraints.maxHeight).roundToInt()) }.background(Color.Black.copy(alpha=0.45f), RoundedCornerShape(6.dp)).padding(6.dp).pointerInput(textX, textY) { detectDragGestures { change, drag -> change.consume(); setTextX((textX + drag.x / size.width).coerceIn(0f, 0.88f)); setTextY((textY + drag.y / size.height).coerceIn(0f, 0.92f)) } })
+                    if (brand) {
+                        val logoPreview = remember { BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan) }
+                        Image(logoPreview.asImageBitmap(), contentDescription="Marca personal arrastrable", modifier=Modifier.align(Alignment.TopStart).offset { IntOffset((brandX * constraints.maxWidth).roundToInt(), (brandY * constraints.maxHeight).roundToInt()) }.size(64.dp).pointerInput(brandX, brandY) { detectDragGestures { change, drag -> change.consume(); setBrandX((brandX + drag.x / size.width).coerceIn(0f, 0.88f)); setBrandY((brandY + drag.y / size.height).coerceIn(0f, 0.92f)) } })
+                    }
+                }
+                Text(if(loaded) name else "Ningún vídeo seleccionado", color=Texto, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=8.dp)); Text(if(loaded) "Vídeo cargado · ${duration}s · Reproducción en bucle" else "Selecciona un vídeo para comenzar", color=Secundario, fontSize=12.sp)
+                Text("Arrastra el texto o el logo directamente sobre la previsualización para colocarlos.", color=Secundario, fontSize=10.sp)
             }
         }
         item { Section("PLANTILLAS") { FlowChips(listOf("Ninguna","Limpia","Reacción a un lado","Texto grande arriba","Salseo limpio","Expediente","Escenario"),template,setTemplate); TextButton(onClick={setTemplate("Ninguna")}) { Text("Quitar plantilla",color=Rojo) } } }

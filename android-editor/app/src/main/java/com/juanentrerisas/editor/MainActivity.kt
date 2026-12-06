@@ -260,7 +260,7 @@ private fun EditorApp() {
 
 @Composable private fun ColumnScope.VideoScreen(name:String, loaded:Boolean, player:ExoPlayer, template:String, setTemplate:(String)->Unit, format:String, setFormat:(String)->Unit, filter:String, setFilter:(String)->Unit, speed:Float, setSpeed:(Float)->Unit, text:String, setText:(String)->Unit, subtitle:String, setSubtitle:(String)->Unit, brand:Boolean, setBrand:(Boolean)->Unit, start:Float, setStart:(Float)->Unit, end:Float, setEnd:(Float)->Unit, duration:Long, pick:()->Unit, export:()->Unit, exporting:Boolean, progress:Int, save:()->Unit, audioPicker:()->Unit, setError:(String)->Unit) {
     var expanded by remember { mutableStateOf("Plantillas") }
-    LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item { BigButton("＋  ELIGE TU VÍDEO", Amarillo, Color.Black, pick) }
         item {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).padding(10.dp)) {
@@ -284,7 +284,7 @@ private fun EditorApp() {
 }
 
 @Composable private fun ColumnScope.PhotoScreen(bitmap:Bitmap?, pick:()->Unit, text:String, setText:(String)->Unit, filter:String, setFilter:(String)->Unit, format:String, setFormat:(String)->Unit, brand:Boolean, setBrand:(Boolean)->Unit, export:()->Unit) {
-    LazyColumn(Modifier.fillMaxWidth().weight(1f),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item { BigButton("＋  ELIGE TU FOTO",Amarillo,Color.Black,pick) }
         item { if(bitmap!=null) Image(bitmap.asImageBitmap(),null,Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(14.dp)).background(Panel)) else Box(Modifier.fillMaxWidth().height(220.dp).background(Panel,RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) { Text("📸  TU PORTADA",color=Amarillo,fontWeight=FontWeight.Black) } }
         item { Section("FORMATO") { FlowChips(listOf("9:16","1:1","16:9","Libre"),format,setFormat) } }
@@ -297,7 +297,7 @@ private fun EditorApp() {
 
 @Composable private fun ColumnScope.ProjectsScreen(projects:List<ProjectEntity>, name:String, setName:(String)->Unit, save:()->Unit, open:(ProjectEntity)->Unit, duplicate:(ProjectEntity)->Unit, delete:(ProjectEntity)->Unit, publish:(ProjectEntity)->Unit) {
     val context = LocalContext.current
-    LazyColumn(Modifier.fillMaxWidth().weight(1f),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item { Section("MIS PROYECTOS / BORRADORES") { OutlinedTextField(name,setName,label={Text("Nombre del proyecto")},modifier=Modifier.fillMaxWidth(),colors=fieldColors()); BigButton("＋ GUARDAR EDICIÓN",Amarillo,Color.Black,save) } }
         if(projects.isEmpty()) item { Text("Todavía no hay proyectos guardados.",color=Secundario) }
         items(projects,key={it.id}) { p -> Card(colors=CardDefaults.cardColors(containerColor=Color(0xCC0B1730)), border=androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))) { Column(Modifier.padding(12.dp)) { Text(p.name,color=Amarillo,fontWeight=FontWeight.Bold); Text("${p.type} · ${p.date} · ${p.template}",color=Secundario,fontSize=11.sp); Text(p.text,color=Texto); Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) { TextButton(onClick={open(p)}) { Text("Abrir") }; TextButton(onClick={duplicate(p)}) { Text("Duplicar") }; TextButton(onClick={delete(p)}) { Text("Borrar",color=Rojo) }; TextButton(onClick={publish(p)}) { Text(if(p.published) "Publicado ✓" else "Publicado") } } } } }
@@ -332,7 +332,7 @@ private data class Entrada(val titulo: String, val icono: androidx.compose.ui.gr
         Entrada("Marca personal", Icons.Default.Face, 1, 0, "Logo activable"),
         Entrada("Ajustes", Icons.Default.Settings, 0, -1, "Disponible")
     )
-    LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xCC0B1730)).border(1.dp, Amarillo.copy(alpha = 0.78f), RoundedCornerShape(16.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(BitmapFactory.decodeResource(context.resources, R.drawable.logo_juan).asImageBitmap(), null, Modifier.size(110.dp).clip(RoundedCornerShape(12.dp)))
@@ -381,7 +381,7 @@ private fun abrirTikTok(context: android.content.Context) {
 
 @Composable private fun ColumnScope.TikTokScreen(onVertical: () -> Unit) {
     val context = LocalContext.current
-    LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Section("MI TIKTOK") { Text("@juanentrerisas1985", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp); Text(TIKTOK_URL, color = Secundario, fontSize = 12.sp) } }
         item { BigButton("ABRIR MI TIKTOK", Rojo, Color.White, { abrirTikTok(context) }) }
         item {

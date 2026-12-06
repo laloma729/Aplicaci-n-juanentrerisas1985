@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import androidx.media3.common.MediaItem
@@ -269,6 +268,7 @@ private fun EditorApp() {
 @Composable private fun navColors() = NavigationBarItemDefaults.colors(selectedIconColor=Amarillo, selectedTextColor=Amarillo, indicatorColor=Color(0xFF26334B), unselectedIconColor=Secundario, unselectedTextColor=Secundario)
 
 @Composable private fun ColumnScope.VideoScreen(name:String, loaded:Boolean, player:ExoPlayer, textX:Float, textY:Float, setTextX:(Float)->Unit, setTextY:(Float)->Unit, brandX:Float, brandY:Float, setBrandX:(Float)->Unit, setBrandY:(Float)->Unit, template:String, setTemplate:(String)->Unit, format:String, setFormat:(String)->Unit, filter:String, setFilter:(String)->Unit, speed:Float, setSpeed:(Float)->Unit, text:String, setText:(String)->Unit, subtitle:String, setSubtitle:(String)->Unit, brand:Boolean, setBrand:(Boolean)->Unit, start:Float, setStart:(Float)->Unit, end:Float, setEnd:(Float)->Unit, duration:Long, pick:()->Unit, export:()->Unit, exporting:Boolean, progress:Int, save:()->Unit, audioPicker:()->Unit, setError:(String)->Unit) {
+    val context = LocalContext.current
     var expanded by remember { mutableStateOf("Plantillas") }
     LazyColumn(Modifier.fillMaxSize(), contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item { BigButton("＋  ELIGE TU VÍDEO", Amarillo, Color.Black, pick) }
